@@ -253,7 +253,7 @@ const tick=()=>{
   f.t+=(p-f.t)*.16;if(Math.abs(p-f.t)<.0005)f.t=p;
   const d=f.v.duration;if(d&&f.v.readyState>0&&!f.v.seeking){const k=f.el.id==='land'?.215+.785*Math.min(1,Math.max(0,(f.t-.19)/.77)):Math.min(f.t*1.04,1),x=k*(d-.03);if(Math.abs(f.v.currentTime-x)>.012)f.v.currentTime=x}
   for(const[c,a,b]of f.caps)c.classList.toggle('on',p>=a&&p<b&&r.top<innerHeight*.5);
-  if(f.el.id==='fall'){fade=1-Math.min(1,Math.max(0,(f.t-.88)/.07));const g=f.el.firstElementChild.style;g.opacity=fade;g.visibility=fade?'visible':'hidden';nav.classList.toggle('h',p>.62&&fade>.5)}}
+  if(f.el.id==='fall'){fade=Math.min(1-Math.min(1,Math.max(0,(f.t-.88)/.07)),Math.min(1,Math.max(0,(.99-p)/.04)));const g=f.el.firstElementChild.style;g.opacity=fade;g.visibility=fade?'visible':'hidden';nav.classList.toggle('h',p>.62&&fade>.5)}}
  requestAnimationFrame(tick)};tick();
 }
 </script>
