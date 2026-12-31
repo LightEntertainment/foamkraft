@@ -42,6 +42,7 @@ h2{font-size:clamp(34px,4.6vw,56px)}h3{font-size:24px;line-height:1.15}p{margin:
 <main id="top">
 <section class="hero" data-tone="red">
  <video id="loop" src="loop.mp4" poster="loop.jpg" autoplay muted loop playsinline aria-label="A red Foam Kraft mat standing rolled in the sun while palm shadows sway across a red wall"></video>
+ <script>if(matchMedia("(max-aspect-ratio:3/4)").matches){const v=document.getElementById("loop");v.poster="loop-m.jpg";v.src="loop-m.mp4"}</script>
  <div><h1>Yoga mats made of foam that pushes back</h1>
  <p>Foam Kraft mats have a firm red skin on both faces and a soft white core between them. Your knees get cushioning. Your feet get something solid to stand on.</p>
  <a class="btn" href="#shop">Shop the mats</a></div>
@@ -80,6 +81,20 @@ h2{font-size:clamp(34px,4.6vw,56px)}h3{font-size:24px;line-height:1.15}p{margin:
  <div class="cap" data-at=".66,2"><h2>Then it comes back flat</h2><p>Lift the weight and the air returns to the foam. The dent closes, and your next pose starts on a level surface.</p></div></div>
 </section>
 
+<style>
+/* phones and other tall screens: separate tall films, whole mat in frame, text in the clear space below it */
+@media(max-aspect-ratio:3/4){
+.hero{min-height:100svh;padding-top:92px}.hero video{inset:0;top:0;height:100%;object-position:50% 100%;-webkit-mask:none;mask:none}
+.stage{height:100dvh}#land video,#cushion video,#fall video{top:0;height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask:none;mask:none}
+#fall .cap,#land .cap,#cushion .cap{display:block;top:71.5%;bottom:auto;left:0;right:0;width:auto;height:auto;padding:0 max(22px,5vw);background:none;transform:none;text-align:center}
+#fall .cap h2,#land .cap h2,#cushion .cap h2{font-size:clamp(26px,7.2vw,44px);margin:0 0 8px}.cap p{font-size:clamp(15px,4.1vw,20px);line-height:1.45;margin-inline:auto;max-width:36ch}
+#land .cap.big{display:none}
+}
+@media(max-aspect-ratio:3/4) and (max-width:700px){.hero h1{font-size:clamp(36px,10.6vw,46px)}.hero p{font-size:16px;line-height:1.5}}
+@media(max-aspect-ratio:3/4) and (max-width:700px) and (max-height:760px){.hero{padding-top:84px}.hero h1{font-size:clamp(32px,9.4vw,40px)}.hero p{font-size:15px;line-height:1.45;margin:10px 0 14px}.hero .btn{display:flex;width:max-content;margin-left:auto}}
+@media(max-aspect-ratio:3/4) and (min-width:701px){.hero{align-items:flex-start;padding-top:130px}.hero div{max-width:80vw}.hero h1{font-size:64px}#fall .cap,#land .cap,#cushion .cap{top:77%}}
+@media(max-aspect-ratio:3/4) and (prefers-reduced-motion:reduce){#fall .cap,#land .cap,#cushion .cap{position:static}.stage{height:auto}#land video,#cushion video,#fall video{height:70vh}}
+</style>
 <style>
 .lay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 6vw;align-items:center}
 .lay h3{font-size:clamp(34px,5vw,64px)}.lay p+p{margin-top:12px}
@@ -236,11 +251,14 @@ $('copy').addEventListener('click',()=>{if(!check())return;navigator.clipboard.w
 draw();
 // ---- films scrubbed by scroll ----
 const films=[...document.querySelectorAll('.film')].map(el=>({el,v:el.querySelector('video'),caps:[...el.querySelectorAll('.cap')].map(c=>[c,...c.dataset.at.split(',').map(Number)]),t:0,on:0}));
-const load=f=>{if(f.on)return;f.on=1;fetch(f.v.getAttribute('src')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{f.v.src=URL.createObjectURL(b);f.v.load()}).catch(()=>{f.v.preload='auto'})};
+const tall=matchMedia('(max-aspect-ratio:3/4)'), file=(n,x)=>n+(tall.matches?'-m':'')+x;
+for(const f of films)f.v.poster=file(f.el.dataset.f=f.v.getAttribute('src').replace('.mp4',''),'.jpg');
+const load=f=>{if(f.on)return;f.on=1;const src=file(f.el.dataset.f,'.mp4');fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(src!==file(f.el.dataset.f,'.mp4'))return;f.v.src=URL.createObjectURL(b);f.v.load()}).catch(()=>{f.v.src=src;f.v.preload='auto'})};
 const tones=[...document.querySelectorAll('[data-tone]')], nav=$('nav');
-if(still){films.forEach(f=>f.el.id!='fall'&&(f.v.poster=f.v.getAttribute('src').replace('.mp4','-end.jpg')));$('loop').pause()}
+if(still){films.forEach(f=>f.el.id!='fall'&&(f.v.poster=file(f.el.dataset.f+'-end','.jpg')));$('loop').pause()}
 const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!still)load(films.find(f=>f.el===e.target))}),{rootMargin:'250% 0px'});films.forEach(f=>near.observe(f.el));
 if(!still)addEventListener('load',()=>films.forEach(load));
+tall.addEventListener('change',()=>{const l=$('loop');l.poster=file('loop','.jpg');l.src=file('loop','.mp4');l.play().catch(()=>{});for(const f of films){f.on=0;f.v.poster=file(f.el.dataset.f,'.jpg');if(!still)load(f)}});
 // iOS only paints seeks after a play/pause from a touch
 addEventListener('touchstart',()=>films.forEach(f=>f.v.readyState>0&&f.v.play().then(()=>f.v.pause()).catch(()=>{})),{once:true,passive:true});
 let fade=1;
